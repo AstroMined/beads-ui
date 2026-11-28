@@ -1,8 +1,9 @@
 # DB Watching and Resolution
 
-The server watches the active beads SQLite database file for changes and
-schedules a refresh of active list subscriptions. Clients receive
-`snapshot`/`upsert`/`delete` envelopes for their active subscriptions.
+The server watches the workspace's beads store (its `.beads` directory and the
+files a Dolt store write changes) for changes and schedules a refresh of active
+list subscriptions. Clients receive `snapshot`/`upsert`/`delete` envelopes for
+their active subscriptions.
 
 ## Resolution Order
 

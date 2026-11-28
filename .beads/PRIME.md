@@ -18,9 +18,9 @@ subcommands.
 <!-- Generated block. Do not edit here. Edit .beads/PRIME.local.md in this repo,
      then run ~/.claude/bin/render-prime.py --write. -->
 
-**Git remote:** `https://github.com/AstroMined/beads-ui.git` (origin).
-**Dolt remote:** `origin` -> `git+https://github.com/AstroMined/beads-ui.git`, verified configured. Bead history is stored as
-the `refs/dolt/data` ref in that repository, out-of-band from the code branches.
+**Git remote:** `https://github.com/AstroMined/beads-ui.git` (origin), default branch `develop`.
+**Dolt remote:** `hub` at `http://127.0.0.1:3419/beads_ui` is this store's only Dolt remote; it has no
+`origin` Dolt remote. The per-host bd sync timer syncs it with `hub`, and that is its only sync path.
 
 <!-- END PROJECT-LOCAL -->
 

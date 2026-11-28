@@ -67,14 +67,14 @@ avoid conflicts with upstream.
 
 ## Issue Tracking (Beads)
 
-This project uses [Beads](https://github.com/steveyegge/beads) (`bd` CLI) for
-issue tracking. Persistence uses the embedded Dolt backend with auto-commit
-enabled. See `.beads/PRIME.md` for full workflow details.
+This project uses Beads (`bd` CLI) for issue tracking: the family's pinned bd
+against this host's shared dolt sql-server, with auto-commit enabled. See
+`.beads/PRIME.md` for full workflow details.
 
 ```bash
 bd ready              # Find available work
 bd show <id>          # View issue details
-bd update <id> --status in_progress  # Claim work
+bd update <id> --claim  # Claim work
 bd close <id>         # Complete work
 ```
 

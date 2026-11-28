@@ -2,7 +2,7 @@
   Beads UI
 </h1>
 <p align="center">
-  <b>Local UI for the <code>bd</code> CLI – <a href="https://github.com/steveyegge/beads">Beads</a></b><br>
+  <b>Local UI for the <code>bd</code> CLI – Beads</b><br>
   Collaborate on issues with your coding agent.
 </p>
 <div align="center">
