@@ -73,7 +73,9 @@ feature opened with `metadata.plan_key` carries `PRD: <path>`; an epic materiali
 AC; a task, chore or bug materialized with `metadata.plan_sha` has a header of exactly
 `Plan: <epic>/<task> @ <sha12>` then `Source: <path>.md`. Pipeline features, epics and
 observations are written by `~/.claude/bin/pipeline-check.py` (`feature-open`, `materialize`,
-`observe`), never by hand.
+`observe`), never by hand. A tree filed by `/prepare-feature` for `/work-bead` is not a pipeline
+tree: it carries no pipeline metadata (`stage`, `plan_sha`, `plan_key`), its feature's header is
+the scope line then `PRD: <path>`, and its epics and their children are ordinary beads.
 
 ### Writes the guard refuses
 
@@ -122,9 +124,10 @@ bd close proj-a1b.2.1 --reason="Wrapper landed in a1b2c3d; unit and integration 
 - Substantive work the user asked for: multi-file code changes, bugs, anything spanning
   sessions or carrying dependencies.
 - Not for: bead CRUD, single-doc or PRD edits, planning notes, formatting, config touches.
-- Not for PRD-bound work: write the PRD first and file no feature, epic or task for it. The
-  feature bead is created only when orchestrate plans the settled PRD
-  (`pipeline-check.py feature-open --prd`), never by hand ahead of it.
+- Not by hand for PRD-bound work: write the PRD first and file no feature, epic or task for it
+  yourself. A settled PRD's beads come from one of two filers: orchestrate planning it
+  (`pipeline-check.py feature-open --prd`), or `/prepare-feature <prd>`, which files a feature,
+  its epics and their children for `/work-bead`.
 - **Discovered work: fix, file, or report.** Something found while doing a bead is fixed
   now when it is within reach of the current bead; a problem seen by reading is real and gets
   fixed. Otherwise it becomes a bead carrying its evidence: the file and line that show it, or a
