@@ -6,13 +6,12 @@
 
 The per-host bd sync timer syncs this store with its `hub` remote, then `origin`, so a session
 ends with no sync step of its own. When your writes must reach the other host before the
-timer's next tick, run `~/.claude/bin/pipeline-check.py dolt-sync --json` (the only sync allowed
-while a feature is executing; outside a pipeline repo, `bd sync --remote hub` then
-`bd sync --remote origin`). It exits 0 when synced or with nothing to sync, and 2 when a sync
-failed, its stderr carrying bd sync's exit: SYNC_CONFLICT (a merge conflict, nothing pushed:
-resolve it by hand), 3 (push retries exhausted, retry later) or SYNC_STUCK (a dirty working set
-an operator clears); `bd sync --help` defines each. Never sync by hand with `bd dolt`
-subcommands.
+timer's next tick, run `~/.claude/bin/pipeline-check.py dolt-sync --json` (outside a pipeline
+repo, `bd sync --remote hub` then `bd sync --remote origin`). It exits 0 when synced or with
+nothing to sync, and 2 when a sync failed, its stderr carrying bd sync's exit: SYNC_CONFLICT (a
+merge conflict, nothing pushed: resolve it by hand), 3 (push retries exhausted, retry later) or
+SYNC_STUCK (a dirty working set an operator clears); `bd sync --help` defines each. Never sync by
+hand with `bd dolt` subcommands.
 
 <!-- BEGIN PROJECT-LOCAL -->
 <!-- Generated block. Do not edit here. Edit .beads/PRIME.local.md in this repo,
@@ -65,30 +64,35 @@ the verbatim lines that stand there, each led by `>` and one space. A `bug` need
 defect seen only by reading is a `task` or `chore` whose header carries the same `Evidence:` line
 and quote, with a settled AC that it is gone.
 
-A bead you file by hand for work no PRD covers is not required to reference a PRD or a plan: its
-header is free text, and every other rule above still applies. The `PRD:`, `Plan:` and `Source:` header lines belong
-to beads the pipeline writes, and are checked only there, keyed on the bead's metadata: a
-feature opened with `metadata.plan_key` carries `PRD: <path>`; an epic materialized with
-`metadata.plan_sha` carries `PRD: <path> (<refs>)` and `Plan: <slug> @ <sha12>` and needs a run
-AC; a task, chore or bug materialized with `metadata.plan_sha` has a header of exactly
-`Plan: <epic>/<task> @ <sha12>` then `Source: <path>.md`. Pipeline features, epics and
-observations are written by `~/.claude/bin/pipeline-check.py` (`feature-open`, `materialize`,
-`observe`), never by hand. A tree filed by `/prepare-feature` for `/work-bead` is not a pipeline
-tree: it carries no pipeline metadata (`stage`, `plan_sha`, `plan_key`), its feature's header is
-the scope line then `PRD: <path>`, and its epics and their children are ordinary beads.
+No bead is required to reference a PRD or a plan: beyond an observation's evidence line, a header
+is free text, and every other rule above still applies. A feature filed by `/prepare-feature` has
+a header of its scope line then `PRD: <path>`; its epics and their children are ordinary beads.
 
 ### Writes the guard refuses
 
-A PreToolUse hook (`~/.claude/hooks/bd-write-guard.py`) refuses, and shows you the reason; do
-not route around it:
+A PreToolUse hook, `hooks/bd-write-guard.py` under the install root (`~/.claude` on a global
+install), refuses, and shows you the reason; do not route around it:
 
 - `bd edit` (it opens an editor), `bd update --notes` (it replaces the whole field; use
-  `--append-notes`), `bd import`, `bd sql`, `bd create -f`/`--file`/`--graph`, and
-  `bd create-form` (an interactive form a tool call cannot drive; use inline `bd create`);
+  `--append-notes`) and `bd create --append-notes` (bd drops the note; create the bead, then
+  `bd update <id> --append-notes`);
+- a write from a file, script or form, which it cannot check: `bd import`, `bd batch`,
+  `bd create -f`/`--file`/`--graph` and `bd create-form`. Write each bead inline with `bd create`;
+- a bd write behind `xargs`, which takes its bead ids from stdin: name the beads inline;
+- a `bd sql` that may write: read with `bd --readonly sql "<query>"`, where bd refuses any write
+  (without the flag, only one literal `SELECT`, `SHOW`, `DESCRIBE` or `EXPLAIN` passes);
 - an off-format write: a `bd create`, a `bd update` of title, description or acceptance, or a
   note that breaks bead format v1, named by its BF rule;
-- content it cannot read: a `$VAR`, a `$(...)` that is not a quoted heredoc, `--stdin`, or a
-  `--body-file`/`--design-file` not on disk. Write content inline or in a `<<'EOF'` heredoc.
+- a `bd update --type` that does not write the description and acceptance too, and an update of
+  title, description or acceptance whose bead id or store is known only at run time: name the id
+  literally, and another repo's store as `bd -C <repo>`;
+- a title, description, design, acceptance or note it cannot read (a comment or a close reason is
+  not checked): `--stdin`, a file not on disk or that the same command line also names elsewhere,
+  and any `$VAR` or `$(...)` but a quoted heredoc, a whole `"$(cat <path>)"`, or a `"$VAR"` set to
+  one literal earlier in the same command line, in the same shell and on every path that reaches
+  bd. After a literal `KIND: text` start a note may hold run-time values: any in `bd note`, and in
+  a note flag those that stay one word (double-quoted, and not `"$@"` or `"${a[@]}"`). Write
+  content inline or in a `<<'EOF'` heredoc.
 
 `pipeline-check.py bead-lint <id>...` (or `--open`) checks existing beads against v1 and exits
 3 on a violation; `--fix` rewrites what it can on open beads. Closed beads are never checked or
@@ -125,9 +129,10 @@ bd close proj-a1b.2.1 --reason="Wrapper landed in a1b2c3d; unit and integration 
   sessions or carrying dependencies.
 - Not for: bead CRUD, single-doc or PRD edits, planning notes, formatting, config touches.
 - Not by hand for PRD-bound work: write the PRD first and file no feature, epic or task for it
-  yourself. A settled PRD's beads come from one of two filers: orchestrate planning it
-  (`pipeline-check.py feature-open --prd`), or `/prepare-feature <prd>`, which files a feature,
-  its epics and their children for `/work-bead`.
+  yourself. Once it is settled, `/prepare-feature <prd>` files a feature, its epics and their
+  children for `/work-bead`.
+- Loose beads already filed: `/prepare-rollup` triages them and groups the survivors into a
+  feature of epics for `/work-bead`.
 - **Discovered work: fix, file, or report.** Something found while doing a bead is fixed
   now when it is within reach of the current bead; a problem seen by reading is real and gets
   fixed. Otherwise it becomes a bead carrying its evidence: the file and line that show it, or a
@@ -144,9 +149,8 @@ ambiguous once an epic has children).
   `bd ready --explain` names what blocks each bead
 - `bd create --title="..." --type=task|bug|chore --priority=2 --parent=<id>` plus the v1
   fields (priority is `0-4`, never "high"/"low")
-- `bd update <id> --claim` - the atomic claim of a bead with no pipeline stage, which the
-  claim-stamp hook records through `pipeline-check.py claim`; a staged pipeline bead moves only
-  through `pipeline-check.py advance`
+- `bd update <id> --claim` - the atomic claim, made before starting work, which the claim-stamp
+  hook records through `pipeline-check.py claim`
 - `bd note <id> "DECISION: ..."` or `bd update <id> --append-notes="DECISION: ..."` - record
 - `bd close <id> --reason="..."` - always give a reason
 - `bd dep add <issue> <depends-on>` - blocking dependency; `bd children <epic>`; `bd blocked`
@@ -163,6 +167,8 @@ ambiguous once an epic has children).
   `bd ready --explain`, which names each blocked bead's blocker (a child names its parent),
   then `bd recompute-blocked` if `is_blocked` looks stale (a conflict resolved by hand can
   leave it so), and `bd ready` again.
+- Order between epics is a `blocks` edge from the child that needs the thing to the child that
+  makes it (`bd dep add <needs> <makes>`); no feature or epic carries a `blocks` edge.
 - Max four levels: feature -> epic -> task -> subtask.
 
 ## Reference
@@ -170,25 +176,6 @@ ambiguous once an epic has children).
 Types: `feature` (scope container), `epic`, `task`, `bug`, `chore`, `observation`. Statuses:
 bd 1.3.4's built-ins `open`, `in_progress`, `blocked`, `deferred`, `closed`, `pinned`, `hooked`
 (`bd statuses`), plus the custom `in_review` (absent from `bd ready`, query with
-`bd list --status=in_review`). A pipeline stage derives only `open`, `in_progress`,
-`in_review` or `closed`.
-
-A pipeline bead keeps its stage in metadata (`stage`); its status and assignee are derived from
-type and stage (`~/.claude/hooks/bd_rules.py`), the assignee naming the actor that moves it
-next. Only `pipeline-check.py advance` moves a stage; the guard refuses a raw `bd close` or
-status change on a staged bead.
-
-```text
-feature      planning -> executing -> finalizing -> promoted
-epic         planned -> admitted -> implementing -> verifying -> passed -> closed
-             verifying <-> fixing; passed -> fixing when the merged tip is red
-task         planned -> admitted -> implementing -> committed -> closed (bug, chore too)
-             committed -> implementing on a redispatch; planned|admitted -> closed if superseded
-observation  filed -> triaged -> closed | promoted
-```
-
-The lead may move any open feature, epic or task to `abandoned`. Find pipeline work with
-`pipeline-check.py status <feature>` and `pipeline-check.py queue <feature>`, never
-`bd ready --assignee=...` (transitive blocking makes empty output ambiguous).
+`bd list --status=in_review`).
 
 Closed beads are not modified; create a new one. Reopen with `bd update <id> --status=open`.
