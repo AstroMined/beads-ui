@@ -79,6 +79,8 @@ install), refuses, and shows you the reason; do not route around it:
 - a write from a file, script or form, which it cannot check: `bd import`, `bd batch`,
   `bd create -f`/`--file`/`--graph` and `bd create-form`. Write each bead inline with `bd create`;
 - a bd write behind `xargs`, which takes its bead ids from stdin: name the beads inline;
+- a bd write after a word known only at run time, before the verb (`bd "$FLAGS" update`) or among a
+  wrapper's options (`env $OPTS bd create`): spell that word out or drop it;
 - a `bd sql` that may write: read with `bd --readonly sql "<query>"`, where bd refuses any write
   (without the flag, only one literal `SELECT`, `SHOW`, `DESCRIBE` or `EXPLAIN` passes);
 - an off-format write: a `bd create`, a `bd update` of title, description or acceptance, or a
@@ -136,7 +138,9 @@ bd close proj-a1b.2.1 --reason="Wrapper landed in a1b2c3d; unit and integration 
 - **Discovered work: fix, file, or report.** Something found while doing a bead is fixed
   now when it is within reach of the current bead; a problem seen by reading is real and gets
   fixed. Otherwise it becomes a bead carrying its evidence: the file and line that show it, or a
-  command that does. Only a suspicion with no evidence goes as one line under "Discovered, not
+  command that does, and who needs the fix. If nobody does, or they already have the result
+  another way, file nothing; low use alone does not show that, since a thing may go unused
+  because it does not work. Only a suspicion with no evidence goes as one line under "Discovered, not
   done" in your final message, naming the suspected cause, and the user decides.
 - One bead per unit of work. Do not split a task into per-file or per-finding beads.
 
@@ -167,8 +171,11 @@ ambiguous once an epic has children).
   `bd ready --explain`, which names each blocked bead's blocker (a child names its parent),
   then `bd recompute-blocked` if `is_blocked` looks stale (a conflict resolved by hand can
   leave it so), and `bd ready` again.
-- Order between epics is a `blocks` edge from the child that needs the thing to the child that
-  makes it (`bd dep add <needs> <makes>`); no feature or epic carries a `blocks` edge.
+- Order between epics of one feature is a `blocks` edge from the child that needs the thing to
+  the child that makes it (`bd dep add <needs> <makes>`), never an edge between the epics.
+- A feature, or an epic, that cannot start until another feature lands takes the edge itself,
+  onto the last epics of that feature, so `bd ready` hides work that cannot start. When some of
+  its children could start now, split it first.
 - Max four levels: feature -> epic -> task -> subtask.
 
 ## Reference
